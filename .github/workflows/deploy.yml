@@ -1,0 +1,22 @@
+name: CI/CD EC2 Docker
+on:
+  push:
+    branches: [ main ]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Deploy to EC2
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: 54.252.242.64
+        username: deploy
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          cd /home/ubuntu/study_de || mkdir -p /home/ubuntu/study_de && echo "App ready" > /home/ubuntu/study_de/index.html
+          docker build -t study-dev /home/ubuntu/study_de
+          docker stop study-app || true
+          docker rm study-app || true
+          docker run -d -p 80:3000 --name study-app study-dev
+          sleep 5 && docker logs study-app
