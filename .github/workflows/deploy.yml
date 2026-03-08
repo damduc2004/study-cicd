@@ -1,4 +1,4 @@
-name: CI-CD Pipeline
+name: Deploy EC2
 
 on:
   push:
@@ -10,18 +10,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v3
 
-      - name: Setup Python
-        uses: actions/setup-python@v4
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@master
         with:
-          python-version: "3.10"
-
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt || true
-
-      - name: Run program
-        run: |
-          python tinh_toan.py
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd ~/test_cicd
+            git pull
+            python3 tinh_toan.py
